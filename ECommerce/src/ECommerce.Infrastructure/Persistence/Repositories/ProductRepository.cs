@@ -33,4 +33,9 @@ public class ProductRepository(AppDbContext context) : IProductRepository
     {
         _context.Products.Remove(product);
     }
+
+    public void SetOriginalRowVersion(Product product, byte[] rowVersion)
+    {
+        _context.Entry(product).Property(nameof(Product.RowVersion)).OriginalValue = rowVersion;
+    }
 }

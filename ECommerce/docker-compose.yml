@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      SA_PASSWORD: "LocalPassword123!"
+    ports:
+      - "1433:1433"
+    healthcheck:
+      test: /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P LocalPassword123! -Q "SELECT 1"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_HTTP_PORTS: 8080
+      ConnectionStrings__DefaultConnection: "Server=sqlserver;Database=EcommerceDb;User Id=sa;Password=LocalPassword123!;Encrypt=false;TrustServerCertificate=true;"
+      Jwt__SecretKey: "development-secret-key-at-least-32-characters-long"
+      Cache__Enabled: "true"
+      Cache__RedisConnection: "redis:6379"
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./ECommerce/src/ECommerce.API:/app

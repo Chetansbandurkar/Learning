@@ -1,0 +1,19 @@
+﻿{
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning"
+    }
+  },
+  "ConnectionStrings": {
+    "DefaultConnection": "Server=localhost;Database=EcommerceDb;Trusted_Connection=True;TrustServerCertificate=True;"
+  },
+  "Jwt": {
+    "Issuer": "ECommerce.Api",
+    "Audience": "ECommerce.Client",
+    "SecretKey": "replace-with-a-development-secret-at-least-32-characters",
+    "AccessTokenMinutes": 15,
+    "RefreshTokenDays": 7
+  },
+  "AllowedHosts": "*"
+}

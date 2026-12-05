@@ -1,7 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using ECommerce.Application.Interfaces;
 using ECommerce.Domain.Entities;
-
+using ECommerce.Application.Interfaces;
 namespace ECommerce.Infrastructure.Persistence.Repositories
 {
     public class CategoryRepository(AppDbContext context) : ICategoryRepository
@@ -32,6 +31,15 @@ namespace ECommerce.Infrastructure.Persistence.Repositories
         public void Remove(Category category)
         {
             _context.Categories.Remove(category);
+        }
+
+        public async Task DeleteAsync(Guid id)
+        {
+            var category = await _context.Categories.FirstOrDefaultAsync(c => c.Id == id);
+            if (category != null)
+            {
+                _context.Categories.Remove(category);
+            }
         }
     }
 }

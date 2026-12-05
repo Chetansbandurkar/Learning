@@ -15,5 +15,6 @@ public class ProductResponse
     public Guid CategoryId { get; set; }
 
     public string CategoryName { get; set; } = string.Empty;
+
     public string RowVersion { get; set; } = string.Empty;
 }

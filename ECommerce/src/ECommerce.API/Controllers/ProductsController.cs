@@ -1,7 +1,7 @@
 ﻿using ECommerce.Application.DTOs.Products;
 using ECommerce.Application.Interfaces;
-using ECommerce.Application.Services;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 
 namespace ECommerce.API.Controllers;
 
@@ -23,6 +23,7 @@ public class ProductsController(IProductService productService, ICategoryService
     }
 
     [HttpPost]
+    [Authorize(Policy = "AdminOnly")]
     public async Task<ActionResult<ProductResponse>> Create(
     CreateProductRequest request)
     {
@@ -49,6 +50,7 @@ public class ProductsController(IProductService productService, ICategoryService
     }
 
     [HttpPut("{id:guid}")]
+    [Authorize(Policy = "AdminOnly")]
     public async Task<ActionResult<ProductResponse>> Update(
     Guid id,
     UpdateProductRequest request)
@@ -61,6 +63,7 @@ public class ProductsController(IProductService productService, ICategoryService
     }
 
     [HttpDelete("{id:guid}")]
+    [Authorize(Policy = "AdminOnly")]
     public async Task<IActionResult> Delete(Guid id)
     {
         await _productService.DeleteAsync(id);
@@ -68,11 +71,5 @@ public class ProductsController(IProductService productService, ICategoryService
         return NoContent();
     }
 
-    [HttpDelete("{id:guid}")]
-    public async Task<IActionResult> Delete(Guid id)
-    {
-        await _categoryService.DeleteAsync(id);
 
-        return NoContent();
-    }
 }

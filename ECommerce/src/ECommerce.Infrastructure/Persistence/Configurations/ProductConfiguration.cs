@@ -27,6 +27,10 @@ public class ProductConfiguration : IEntityTypeConfiguration<Product>
 
         builder.HasIndex(p => p.CategoryId);
 
+        builder.HasIndex(p => new { p.IsDeleted, p.CategoryId }).HasFilter("[IsDeleted] = 0");
+
+        builder.HasIndex(p => new { p.IsDeleted, p.Name }).HasFilter("[IsDeleted] = 0");
+
         builder.HasOne(p => p.Category)
             .WithMany(c => c.Products)
             .HasForeignKey(p => p.CategoryId)

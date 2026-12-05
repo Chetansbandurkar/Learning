@@ -1,5 +1,6 @@
-﻿namespace ECommerce.Application.Exceptions;
+﻿using System;
 
+namespace ECommerce.Application.Exceptions;
 public class ConcurrencyException : Exception
 {
     public ConcurrencyException(string message)

@@ -20,6 +20,11 @@ public class ProductService(
     UpdateProductRequest request)
     {
         var product = await _productRepository.GetByIdAsync(id);
+        if (product is null)
+        {
+            throw new KeyNotFoundException("Product not found.");
+        }
+
         byte[] rowVersion;
 
         try
@@ -32,14 +37,7 @@ public class ProductService(
             throw new InvalidOperationException(
                 "Invalid row version.");
         }
-        _productRepository.SetOriginalRowVersion(
-    product,
-    rowVersion);
-        if (product is null)
-        {
-            throw new InvalidOperationException(
-                "Product not found.");
-        }
+        _productRepository.SetOriginalRowVersion(product, rowVersion);
 
         var category = await _categoryRepository
             .GetByIdAsync(request.CategoryId);
@@ -76,7 +74,8 @@ public class ProductService(
             Price = product.Price,
             StockQuantity = product.StockQuantity,
             CategoryId = product.CategoryId,
-            CategoryName = category.Name
+            CategoryName = category.Name,
+            RowVersion = Convert.ToBase64String(product.RowVersion)
         };
     }
     public async Task<ProductResponse> CreateAsync(
@@ -124,7 +123,8 @@ public class ProductService(
             Price = product.Price,
             StockQuantity = product.StockQuantity,
             CategoryId = product.CategoryId,
-            CategoryName = category.Name
+            CategoryName = category.Name,
+            RowVersion = Convert.ToBase64String(product.RowVersion)
         };
     }
     public async Task<ProductResponse?> GetByIdAsync(Guid id)
@@ -141,7 +141,8 @@ public class ProductService(
                 Price = p.Price,
                 StockQuantity = p.StockQuantity,
                 CategoryId = p.CategoryId,
-                CategoryName = p.Category.Name
+                CategoryName = p.Category.Name,
+                RowVersion = Convert.ToBase64String(p.RowVersion)
             })
             .FirstOrDefaultAsync();
     }
@@ -205,13 +206,8 @@ public class ProductService(
             query = query.OrderBy(p => p.Name);
         }
 
-        var page = parameters.Page < 1
-            ? 1
-            : parameters.Page;
-
-        var pageSize = parameters.PageSize < 1
-            ? 20
-            : Math.Min(parameters.PageSize, 100);
+        var page = parameters.Page;
+        var pageSize = parameters.PageSize;
 
         var totalCount = await query.CountAsync();
 
